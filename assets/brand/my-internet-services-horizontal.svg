@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 100" role="img" aria-labelledby="title">
+  <title id="title">My Internet Services</title>
+  <defs>
+    <linearGradient id="electric" x1="10" y1="18" x2="90" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22e3e8"/>
+      <stop offset=".52" stop-color="#119cf5"/>
+      <stop offset="1" stop-color="#4057f5"/>
+    </linearGradient>
+    <linearGradient id="globeFill" x1="30" y1="36" x2="70" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f8fdff"/>
+      <stop offset="1" stop-color="#dceeff"/>
+    </linearGradient>
+  </defs>
+  <path d="M13 68 C9 51 24 33 45 28 C66 22 87 34 89 51 C92 71 72 86 51 88 C31 90 16 81 13 68 Z" fill="none" stroke="url(#electric)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M50 36 C65 36 76 47 76 61 C76 76 65 86 50 86 C35 86 24 76 24 61 C24 47 35 36 50 36 Z" fill="url(#globeFill)" stroke="url(#electric)" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M50 39 C39 48 38 73 50 83" fill="none" stroke="url(#electric)" stroke-width="3.3" stroke-linecap="round"/>
+  <path d="M50 39 C61 48 62 73 50 83" fill="none" stroke="url(#electric)" stroke-width="3.3" stroke-linecap="round"/>
+  <path d="M25 61 L75 61" fill="none" stroke="url(#electric)" stroke-width="3.3" stroke-linecap="round"/>
+  <path d="M35 19 C43 11 57 11 65 19" fill="none" stroke="url(#electric)" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M42 27 C46 23 54 23 58 27" fill="none" stroke="url(#electric)" stroke-width="5.5" stroke-linecap="round"/>
+  <text x="119" y="62" fill="#14213d" font-family="Inter, Arial, sans-serif" font-size="29" font-weight="600" letter-spacing="-0.5">My Internet Services</text>
+</svg>

@@ -1,0 +1,9 @@
+{
+  "name": "isp-billing/application",
+  "description": "ISP billing application dependencies",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "phpmailer/phpmailer": "^7.5"
+  }
+}

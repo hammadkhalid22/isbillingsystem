@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ISP Billing — NB Customer Sync</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="hdr">
+    <div>
+      <div class="title">ISP Billing · NB Customer Sync</div>
+      <div class="sub">Read-only logged-in tab importer · Manual CAPTCHA safe</div>
+    </div>
+    <span class="badge-safe" title="Never reads passwords, cookies, or CNICs">Privacy Safe</span>
+  </header>
+
+  <main class="wrap">
+    <!-- 1. Portal API Setup -->
+    <section class="card">
+      <div class="card-hdr">
+        <span>1. ISP Billing Portal</span>
+        <button type="button" id="btnToggleSetup" class="btn-link">Settings</button>
+      </div>
+      <div id="setupBox" class="setup-box">
+        <label class="fld">
+          <span>Portal Base URL</span>
+          <input type="url" id="portalUrl" placeholder="http://localhost/isp_billing">
+        </label>
+        <label class="fld">
+          <span>Extension Import Token <small>(from ISP Panel Sync page)</small></span>
+          <input type="password" id="apiToken" placeholder="Paste 64-char token">
+        </label>
+        <div class="row-gap">
+          <button type="button" id="btnConnectPortal" class="btn secondary">Save &amp; Load Connections</button>
+        </div>
+      </div>
+
+      <div id="targetWrap" class="hidden">
+        <label class="fld">
+          <span>Panel Connection</span>
+          <select id="connectionSelect"></select>
+        </label>
+        <div class="grid-2">
+          <label class="fld">
+            <span>Ownership Type</span>
+            <select id="ownershipMode">
+              <option value="direct">Main Client Direct Customers</option>
+              <option value="dealer">Dealer-Owned Customers</option>
+            </select>
+          </label>
+          <label class="fld" id="dealerSelectWrap">
+            <span>Target Dealer</span>
+            <select id="dealerSelect"></select>
+          </label>
+        </div>
+      </div>
+      <div id="portalMsg" class="msg hidden"></div>
+    </section>
+
+    <!-- 2. Inspect NB Customer Table & Column Mapping -->
+    <section class="card">
+      <div class="card-hdr">
+        <span>2. Inspect Customer Listing Tab</span>
+        <button type="button" id="btnInspect" class="btn secondary sm">Inspect Columns</button>
+      </div>
+      <div id="activeTabBar" class="tab-bar hidden"></div>
+      <div id="inspectEmpty" class="hint">
+        Log in manually to National Broadband (solve any CAPTCHA yourself), open the Customer Listing page, then click <b>Inspect Columns</b>.
+      </div>
+      <div id="inspectBody" class="hidden">
+        <div id="tablePickerWrap" class="fld hidden">
+          <span>Detected Tables</span>
+          <select id="tablePicker"></select>
+        </div>
+        <div class="meta-bar">
+          <span id="pageMeta"></span>
+          <span id="pagerMeta"></span>
+        </div>
+        <details class="adv">
+          <summary>Pagination Options (<span id="pagerModeSummary">Auto</span>)</summary>
+          <div class="grid-2" style="margin-top:8px">
+            <label class="chk">
+              <input type="checkbox" id="fetchAllPages" checked>
+              <span>Fetch all pages</span>
+            </label>
+            <label class="fld" style="margin:0">
+              <span>Max pages</span>
+              <input type="number" id="maxPages" min="1" max="200" value="50">
+            </label>
+          </div>
+          <label class="fld" style="margin-top:8px">
+            <span>Custom Next Button CSS Selector (optional)</span>
+            <input type="text" id="customNextSelector" placeholder="e.g. a.next-page, .pagination li.active + li a">
+          </label>
+        </details>
+
+        <div class="map-title">Column Mapping <small>(CNIC &amp; passwords excluded automatically)</small></div>
+        <div class="table-wrap">
+          <table class="map-tbl">
+            <thead>
+              <tr><th>NB Column</th><th>Sample</th><th>ISP Billing Field</th></tr>
+            </thead>
+            <tbody id="mappingRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Manual Fetch & Import -->
+    <section class="card">
+      <div class="card-hdr">
+        <span>3. Fetch &amp; Import</span>
+        <div class="row-gap">
+          <button type="button" id="btnFetch" class="btn primary sm" disabled>Fetch Customers</button>
+          <button type="button" id="btnStop" class="btn danger sm hidden">Stop</button>
+        </div>
+      </div>
+      <div id="fetchStatus" class="hint">Inspect a customer table above, then click <b>Fetch Customers</b> manually.</div>
+      <div id="previewBox" class="hidden">
+        <div class="table-wrap">
+          <table class="prev-tbl">
+            <thead>
+              <tr><th>User ID</th><th>Name</th><th>Phone</th><th>Package</th><th>Expiry</th><th>Status</th></tr>
+            </thead>
+            <tbody id="previewRows"></tbody>
+          </table>
+        </div>
+        <div class="row-gap" style="margin-top:10px;justify-content:space-between;align-items:center">
+          <span id="readyCount" class="small muted"></span>
+          <button type="button" id="btnImport" class="btn success">Import to Portal</button>
+        </div>
+      </div>
+      <div id="importResult" class="msg hidden"></div>
+    </section>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
