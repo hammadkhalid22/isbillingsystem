@@ -948,7 +948,7 @@ function wa_bridge_request(string $method, string $path, array $payload = []): a
     if ($token === '') return [false, [], 'WhatsApp bridge setup is incomplete. Run the one-time installation setup; no token needs to be entered in Settings.'];
     $validStatusPath = preg_match('~^/status(?:\?account=(?:system|dealer-[1-9]\d{0,9}))?$~D', $path) === 1;
     if (!in_array($method, ['GET', 'POST'], true)
-        || !($validStatusPath || in_array($path, ['/send', '/send-image', '/send-document', '/disconnect'], true))) {
+        || !($validStatusPath || in_array($path, ['/send', '/send-image', '/send-document', '/disconnect', '/reconnect'], true))) {
         return [false, [], 'Invalid WhatsApp bridge request.'];
     }
     $headers = "Authorization: Bearer $token\r\nAccept: application/json\r\n";
@@ -975,7 +975,10 @@ function wa_bridge_request(string $method, string $path, array $payload = []): a
     }
     $data = json_decode($response, true);
     if (!is_array($data)) return [false, [], "WhatsApp bridge returned an invalid response (HTTP $code)."];
-    $ok = $code >= 200 && $code < 300 && empty($data['error']);
+    // /status returns HTTP 200 while reporting account-level states such as
+    // logged_out in its `error` field. That is a valid status, not a bridge
+    // request failure; the connect page needs to show the recovery action.
+    $ok = $code >= 200 && $code < 300 && ($validStatusPath || empty($data['error']));
     $info = $ok ? (string)($data['id'] ?? '') : (string)($data['error'] ?? "WhatsApp bridge returned HTTP $code.");
     return [$ok, $data, $info];
 }

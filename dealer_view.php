@@ -240,11 +240,11 @@ page_header($d['name'], 'dealers', 'dealers.php');
       <div style="border:1px solid var(--line-2);border-radius:12px;padding:12px;text-align:center;background:#fafbfc">
         <div class="small muted" style="font-weight:600;margin-bottom:8px">CNIC Front</div>
         <?php if (!empty($d['cnic_front_image']) && file_exists(__DIR__ . '/' . $d['cnic_front_image'])): ?>
-          <a href="javascript:void(0)" onclick="openLightbox('<?= e($d['cnic_front_image']) ?>', 'CNIC Front — <?= addslashes(e($d['name'])) ?>')">
-            <img src="<?= e($d['cnic_front_image']) ?>" alt="CNIC Front" style="max-height:120px;max-width:100%;border-radius:8px;object-fit:cover;box-shadow:0 2px 6px rgba(0,0,0,0.1)">
+          <a href="javascript:void(0)" onclick="openLightbox('dealer_document.php?id=<?= (int)$id ?>&side=front', 'CNIC Front — <?= addslashes(e($d['name'])) ?>')">
+            <img src="dealer_document.php?id=<?= (int)$id ?>&amp;side=front" alt="CNIC Front" style="max-height:120px;max-width:100%;border-radius:8px;object-fit:cover;box-shadow:0 2px 6px rgba(0,0,0,0.1)">
           </a>
           <div style="margin-top:6px">
-            <a href="javascript:void(0)" onclick="openLightbox('<?= e($d['cnic_front_image']) ?>', 'CNIC Front — <?= addslashes(e($d['name'])) ?>')" class="small" style="text-decoration:underline">View Full Image</a>
+            <a href="javascript:void(0)" onclick="openLightbox('dealer_document.php?id=<?= (int)$id ?>&side=front', 'CNIC Front — <?= addslashes(e($d['name'])) ?>')" class="small" style="text-decoration:underline">View Full Image</a>
           </div>
         <?php else: ?>
           <div class="empty" style="padding:24px 8px;font-size:13px">
@@ -257,11 +257,11 @@ page_header($d['name'], 'dealers', 'dealers.php');
       <div style="border:1px solid var(--line-2);border-radius:12px;padding:12px;text-align:center;background:#fafbfc">
         <div class="small muted" style="font-weight:600;margin-bottom:8px">CNIC Back</div>
         <?php if (!empty($d['cnic_back_image']) && file_exists(__DIR__ . '/' . $d['cnic_back_image'])): ?>
-          <a href="javascript:void(0)" onclick="openLightbox('<?= e($d['cnic_back_image']) ?>', 'CNIC Back — <?= addslashes(e($d['name'])) ?>')">
-            <img src="<?= e($d['cnic_back_image']) ?>" alt="CNIC Back" style="max-height:120px;max-width:100%;border-radius:8px;object-fit:cover;box-shadow:0 2px 6px rgba(0,0,0,0.1)">
+          <a href="javascript:void(0)" onclick="openLightbox('dealer_document.php?id=<?= (int)$id ?>&side=back', 'CNIC Back — <?= addslashes(e($d['name'])) ?>')">
+            <img src="dealer_document.php?id=<?= (int)$id ?>&amp;side=back" alt="CNIC Back" style="max-height:120px;max-width:100%;border-radius:8px;object-fit:cover;box-shadow:0 2px 6px rgba(0,0,0,0.1)">
           </a>
           <div style="margin-top:6px">
-            <a href="javascript:void(0)" onclick="openLightbox('<?= e($d['cnic_back_image']) ?>', 'CNIC Back — <?= addslashes(e($d['name'])) ?>')" class="small" style="text-decoration:underline">View Full Image</a>
+            <a href="javascript:void(0)" onclick="openLightbox('dealer_document.php?id=<?= (int)$id ?>&side=back', 'CNIC Back — <?= addslashes(e($d['name'])) ?>')" class="small" style="text-decoration:underline">View Full Image</a>
           </div>
         <?php else: ?>
           <div class="empty" style="padding:24px 8px;font-size:13px">

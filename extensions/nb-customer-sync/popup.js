@@ -266,9 +266,9 @@
         return false;
       }
       if (!json.tables_ready) {
-        showMsg(portalMsg, 'warn', 'Connected to portal, but Phase 1 panel sync tables are not installed yet.');
+        showMsg(portalMsg, 'warn', 'Connected to portal, but the panel sync tables from schema.sql are not installed yet.');
       } else if (!json.hierarchy_ready) {
-        showMsg(portalMsg, 'warn', 'Connected. Note: Direct Customer import requires importing database/phase3_master_panel_hierarchy.sql.');
+        showMsg(portalMsg, 'warn', 'Connected. Note: Direct Customer import requires the Master Panel hierarchy fields from schema.sql.');
       } else {
         showMsg(portalMsg, 'ok', `Portal connected (${(json.connections || []).length} active connection(s)).`);
       }

@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
-import { mkdir, readdir, stat } from 'node:fs/promises';
+import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { timingSafeEqual } from 'node:crypto';
@@ -293,6 +293,31 @@ async function sendDocument(accountId, phone, documentBase64, fileName, caption)
   return { status: 200, body: { id: sent?.key?.id || '' } };
 }
 
+async function reconnectAccount(accountId) {
+  if (!validAccountId(accountId)) {
+    return { status: 400, body: { error: 'A valid WhatsApp account is required.' } };
+  }
+  const account = getAccount(accountId);
+  if (account.state !== 'logged_out' && account.state !== 'disconnected' && account.state !== 'error') {
+    return { status: 409, body: { error: 'Reset is available only after the WhatsApp session has failed.', state: account.state } };
+  }
+  if (account.retryTimer) clearTimeout(account.retryTimer);
+  account.retryTimer = null;
+  const socket = account.socket;
+  const auth = account.auth;
+  account.socket = null;
+  account.auth = null;
+  try { await socket?.destroy(); } catch { log('socket_cleanup_failed', account.id); }
+  try { auth?.close(); } catch { log('session_close_failed', account.id); }
+  await rm(path.join(accountsDir, accountId), { recursive: true, force: true });
+  account.qr = null;
+  account.phone = '';
+  account.error = '';
+  account.state = 'starting';
+  startAccount(accountId);
+  return { status: 202, body: { state: account.state } };
+}
+
 async function handleRequest(request, response) {
   if (!authorized(request)) {
     jsonResponse(response, 401, { error: 'Bridge authentication failed.' });
@@ -310,6 +335,12 @@ async function handleRequest(request, response) {
       return;
     }
     jsonResponse(response, 200, accountStatus(startAccount(accountId)));
+    return;
+  }
+  if (request.method === 'POST' && url.pathname === '/reconnect') {
+    const body = await readJson(request);
+    const result = await reconnectAccount(body.account);
+    jsonResponse(response, result.status, result.body);
     return;
   }
   if (request.method !== 'POST' || !['/send', '/send-image', '/send-document'].includes(url.pathname)) {

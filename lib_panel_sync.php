@@ -2057,7 +2057,7 @@ function panel_sync_sanitize_browser_row(array $raw): ?array {
 
 function panel_sync_import_browser_batch(int $connectionId, array $rawRows, array $options = []): array {
     if (!panel_sync_tables_ready()) {
-        return ['ok' => false, 'code' => 409, 'error' => 'External panel sync tables are not installed. Import database/panel_sync_setup.sql first.'];
+        return ['ok' => false, 'code' => 409, 'error' => 'External panel sync tables from schema.sql are not installed. Apply the current schema first.'];
     }
     $conn = one("SELECT * FROM external_panel_connections WHERE id = ?", [$connectionId]);
     if (!$conn) {
@@ -2077,7 +2077,7 @@ function panel_sync_import_browser_batch(int $connectionId, array $rawRows, arra
 
     $ownerType = $requestedOwner === 'direct' ? 'direct' : 'dealer';
     if ($ownerType === 'direct' && !$hierarchyReady) {
-        return ['ok' => false, 'code' => 409, 'error' => 'Direct Customer import (dealer_id = NULL) requires Phase 3 SQL. Import database/phase3_master_panel_hierarchy.sql in phpMyAdmin, or choose a Dealer-owned connection.'];
+        return ['ok' => false, 'code' => 409, 'error' => 'Direct Customer import (dealer_id = NULL) requires the Master Panel hierarchy fields in schema.sql. Apply the current schema, or choose a Dealer-owned connection.'];
     }
 
     $targetDealerId = null;

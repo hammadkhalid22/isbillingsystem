@@ -225,6 +225,26 @@ CREATE TABLE IF NOT EXISTS customers (
   reminders_off TINYINT(1) NOT NULL DEFAULT 0,
   notes TEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  nb_mobile VARCHAR(30) NULL,
+  nb_major_area VARCHAR(100) NULL,
+  nb_minor_area VARCHAR(100) NULL,
+  nb_area_assigned VARCHAR(150) NULL,
+  nb_source_status VARCHAR(80) NULL,
+  nb_registration_date DATETIME NULL,
+  nb_mac_address VARCHAR(64) NULL,
+  nb_device_model VARCHAR(150) NULL,
+  nb_ipt_bandwidth_mbps DECIMAL(10,2) NULL,
+  nb_cdn_bandwidth_mbps DECIMAL(10,2) NULL,
+  nb_total_bandwidth_mbps DECIMAL(10,2) NULL,
+  nb_user_category VARCHAR(50) NULL,
+  nb_expiry_plan VARCHAR(100) NULL,
+  nb_block_reason VARCHAR(255) NULL,
+  nb_termination_date DATETIME NULL,
+  nb_contractor VARCHAR(150) NULL,
+  nb_sub_contractor VARCHAR(150) NULL,
+  nb_package_name VARCHAR(150) NULL,
+  nb_exempted TINYINT(1) NULL,
+  nb_comments TEXT NULL,
   INDEX idx_expiry (expiry_date),
   INDEX idx_phone (phone),
   INDEX idx_cnic (cnic),
@@ -379,4 +399,156 @@ CREATE TABLE IF NOT EXISTS dealer_impersonation_events (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_impersonation_event_session (impersonation_id, created_at),
   INDEX idx_impersonation_event_admin (admin_user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- External ISP panel connections and imported customer/dealer mappings.
+CREATE TABLE IF NOT EXISTS external_panel_connections (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  connection_scope ENUM('master','dealer') NOT NULL DEFAULT 'dealer',
+  dealer_id INT NULL,
+  scope_key VARCHAR(64) NOT NULL DEFAULT '',
+  isp_network VARCHAR(60) NOT NULL,
+  panel_type VARCHAR(60) NOT NULL,
+  connection_label VARCHAR(120) NULL,
+  login_url VARCHAR(500) NOT NULL,
+  username VARCHAR(120) NOT NULL,
+  password_enc TEXT NOT NULL,
+  extra_config_json TEXT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  auto_sync_enabled TINYINT(1) NOT NULL DEFAULT 1,
+  sync_interval_hours SMALLINT UNSIGNED NOT NULL DEFAULT 24,
+  last_test_at DATETIME NULL,
+  last_test_status ENUM('untested','ok','failed') NOT NULL DEFAULT 'untested',
+  last_test_message VARCHAR(500) NULL,
+  last_sync_at DATETIME NULL,
+  next_sync_at DATETIME NULL,
+  last_sync_status ENUM('never','running','success','partial','failed') NOT NULL DEFAULT 'never',
+  last_error TEXT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_epc_scope_net_user (scope_key, isp_network, panel_type, username),
+  KEY idx_epc_dealer (dealer_id),
+  KEY idx_epc_due_sync (is_active, auto_sync_enabled, next_sync_at),
+  CONSTRAINT fk_epc_dealer FOREIGN KEY (dealer_id) REFERENCES dealers(id)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS external_panel_package_maps (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  connection_id INT NOT NULL,
+  external_package_name VARCHAR(150) NOT NULL,
+  package_id INT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_eppm_conn_pkg (connection_id, external_package_name),
+  KEY idx_eppm_package (package_id),
+  CONSTRAINT fk_eppm_connection FOREIGN KEY (connection_id) REFERENCES external_panel_connections(id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_eppm_package FOREIGN KEY (package_id) REFERENCES packages(id)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS external_panel_dealer_links (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  connection_id INT NOT NULL,
+  external_dealer_id VARCHAR(120) NOT NULL,
+  external_dealer_name VARCHAR(150) NOT NULL,
+  external_dealer_username VARCHAR(120) NULL,
+  dealer_id INT NOT NULL,
+  reported_customer_count INT UNSIGNED NOT NULL DEFAULT 0,
+  synced_customer_count INT UNSIGNED NOT NULL DEFAULT 0,
+  last_payload_hash CHAR(64) NULL,
+  last_synced_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_epdl_conn_ext_dealer (connection_id, external_dealer_id),
+  UNIQUE KEY uq_epdl_dealer (dealer_id),
+  KEY idx_epdl_conn (connection_id),
+  CONSTRAINT fk_epdl_connection FOREIGN KEY (connection_id) REFERENCES external_panel_connections(id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_epdl_dealer FOREIGN KEY (dealer_id) REFERENCES dealers(id)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS external_panel_customer_links (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  connection_id INT NOT NULL,
+  dealer_id INT NULL,
+  owner_type ENUM('direct','dealer') NOT NULL DEFAULT 'dealer',
+  external_dealer_id VARCHAR(120) NULL,
+  owner_scope_key VARCHAR(140) NOT NULL DEFAULT 'direct',
+  external_user_id VARCHAR(120) NOT NULL,
+  customer_id INT NOT NULL,
+  external_package_raw VARCHAR(150) NULL,
+  last_payload_hash CHAR(64) NULL,
+  last_synced_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_epcl_conn_scope_ext_user (connection_id, owner_scope_key, external_user_id),
+  UNIQUE KEY uq_epcl_customer (customer_id),
+  KEY idx_epcl_dealer (dealer_id),
+  KEY idx_epcl_conn (connection_id),
+  KEY idx_epcl_owner_dealer (connection_id, owner_type, external_dealer_id),
+  CONSTRAINT fk_epcl_connection FOREIGN KEY (connection_id) REFERENCES external_panel_connections(id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_epcl_dealer FOREIGN KEY (dealer_id) REFERENCES dealers(id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_epcl_customer FOREIGN KEY (customer_id) REFERENCES customers(id)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS external_panel_sync_logs (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  connection_id INT NOT NULL,
+  dealer_id INT NULL,
+  trigger_type ENUM('test','manual','cron') NOT NULL,
+  status ENUM('running','success','partial','failed') NOT NULL DEFAULT 'running',
+  direct_fetched INT UNSIGNED NOT NULL DEFAULT 0,
+  dealers_fetched INT UNSIGNED NOT NULL DEFAULT 0,
+  dealers_imported INT UNSIGNED NOT NULL DEFAULT 0,
+  dealers_updated INT UNSIGNED NOT NULL DEFAULT 0,
+  dealer_customers_fetched INT UNSIGNED NOT NULL DEFAULT 0,
+  total_fetched INT UNSIGNED NOT NULL DEFAULT 0,
+  imported_count INT UNSIGNED NOT NULL DEFAULT 0,
+  updated_count INT UNSIGNED NOT NULL DEFAULT 0,
+  skipped_count INT UNSIGNED NOT NULL DEFAULT 0,
+  error_count INT UNSIGNED NOT NULL DEFAULT 0,
+  error_message TEXT NULL,
+  details_json MEDIUMTEXT NULL,
+  started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  finished_at DATETIME NULL,
+  KEY idx_epsl_conn_started (connection_id, started_at, id),
+  KEY idx_epsl_dealer_started (dealer_id, started_at),
+  KEY idx_epsl_status (status, started_at),
+  CONSTRAINT fk_epsl_connection FOREIGN KEY (connection_id) REFERENCES external_panel_connections(id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_epsl_dealer FOREIGN KEY (dealer_id) REFERENCES dealers(id)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Idempotency and delivery history for automated invoices and bills.
+CREATE TABLE IF NOT EXISTS invoice_automation_deliveries (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  automation_key VARCHAR(100) NOT NULL,
+  invoice_type ENUM('dealer','portal','manual_period','customer') NOT NULL,
+  bill_id INT NULL,
+  dealer_id INT NULL,
+  ledger_id INT NULL,
+  dealer_invoice_id INT NULL,
+  due_date DATE NULL,
+  status ENUM('pending','sending','sent','failed','unsupported') NOT NULL DEFAULT 'pending',
+  attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  next_attempt_at DATETIME NULL,
+  last_attempt_at DATETIME NULL,
+  delivered_at DATETIME NULL,
+  last_error TEXT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_invoice_automation_key (automation_key),
+  UNIQUE KEY uq_invoice_automation_bill (bill_id),
+  INDEX idx_invoice_automation_retry (status, next_attempt_at, id),
+  INDEX idx_invoice_automation_dealer (dealer_id, created_at),
+  CONSTRAINT fk_invoice_automation_bill FOREIGN KEY (bill_id) REFERENCES bills(id)
+    ON DELETE SET NULL,
+  CONSTRAINT fk_invoice_automation_dealer FOREIGN KEY (dealer_id) REFERENCES dealers(id)
+    ON DELETE SET NULL,
+  CONSTRAINT fk_invoice_automation_ledger FOREIGN KEY (ledger_id) REFERENCES dealer_invoice_ledgers(id)
+    ON DELETE SET NULL,
+  CONSTRAINT fk_invoice_automation_dealer_invoice FOREIGN KEY (dealer_invoice_id) REFERENCES dealer_invoices(id)
+    ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

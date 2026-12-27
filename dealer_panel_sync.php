@@ -17,7 +17,7 @@ $returnUrl = 'dealer_panel_sync.php' . ($filterDealerId > 0 ? '?dealer_id=' . $f
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$tablesReady) {
-        flash('Please import database/panel_sync_setup.sql in phpMyAdmin first.', 'error');
+        flash('The external panel tables from schema.sql are missing. Apply the schema update before using panel sync.', 'error');
         redirect('dealer_panel_sync.php');
     }
 
@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $connId = ctype_digit(post('connection_id')) ? (int)post('connection_id') : 0;
         $requestedScope = post('connection_scope') === 'master' ? 'master' : 'dealer';
         if ($requestedScope === 'master' && !$hierarchyReady) {
-            flash('Import database/phase3_master_panel_hierarchy.sql in phpMyAdmin before creating Main Client Master Panel connections.', 'error');
+            flash('The Master Panel hierarchy fields from schema.sql are missing. Apply the schema update before creating a master connection.', 'error');
             redirect($returnUrl);
         }
 
@@ -453,7 +453,7 @@ page_header('External ISP Panel Sync', 'dealer_panel_sync', 'dealers.php');
   <div class="ps-setup-box">
     <h2 style="margin:0 0 8px;color:#92400e">Manual Database Setup Required (Phase 1)</h2>
     <p style="margin:0 0 8px;color:#78350f">
-      Per system rules, no SQL tables are created automatically. Run <code>database/panel_sync_setup.sql</code> and then <code>database/phase3_master_panel_hierarchy.sql</code> in <b>phpMyAdmin</b> on <code><?= e($GLOBALS['CONFIG']['db_name'] ?? 'isp_billing_db') ?></code>.
+      External panel sync tables are defined in <code>schema.sql</code>. Apply the current schema to the selected database <code><?= e($GLOBALS['CONFIG']['db_name'] ?? 'isp_billing_db') ?></code>, then re-check.
     </p>
     <a href="dealer_panel_sync.php" class="btn primary"><?= icon('refresh') ?> Re-check Database Tables</a>
   </div>
@@ -463,8 +463,8 @@ page_header('External ISP Panel Sync', 'dealer_panel_sync', 'dealers.php');
   <div class="ps-setup-box">
     <h2 style="margin:0 0 8px;color:#92400e">Phase 3 SQL Update Required for Master Panel Hierarchy</h2>
     <p style="margin:0 0 8px;color:#78350f">
-      Your Phase 1 tables exist, but Phase 3 Master Panel hierarchy columns &amp; <code>external_panel_dealer_links</code> are not imported yet.
-      To enable <b>Main Client Master Panel → Direct Customers → Sub-Dealers → Dealer Customers</b>, import <code>database/phase3_master_panel_hierarchy.sql</code> in <b>phpMyAdmin</b> on <code><?= e($GLOBALS['CONFIG']['db_name'] ?? 'isp_billing_db') ?></code>.
+      Master Panel hierarchy columns or <code>external_panel_dealer_links</code> from <code>schema.sql</code> are missing.
+      Apply the current schema to the selected database <code><?= e($GLOBALS['CONFIG']['db_name'] ?? 'isp_billing_db') ?></code> to enable <b>Main Client Master Panel → Direct Customers → Sub-Dealers → Dealer Customers</b>.
     </p>
     <a href="dealer_panel_sync.php" class="btn primary"><?= icon('refresh') ?> Re-check Hierarchy Tables</a>
   </div>

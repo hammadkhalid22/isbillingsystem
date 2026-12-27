@@ -4,6 +4,18 @@ require_login();
 require_roles(['super_admin', 'admin'], (string)($_SESSION['user_role'] ?? ''));
 header('Cache-Control: no-store, private');
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    check_csrf();
+    once_check('whatsapp_connect.php');
+    if (post('action') === 'reconnect') {
+        [$ok, , $info] = wa_bridge_request('POST', '/reconnect', ['account' => 'system']);
+        flash($ok
+            ? 'WhatsApp session reset. The bridge is preparing a new QR code; scan it with your phone.'
+            : 'Could not reset WhatsApp session: ' . $info, $ok ? 'success' : 'error');
+    }
+    redirect('whatsapp_connect.php');
+}
+
 [$bridgeOk, $bridge, $bridgeError] = wa_bridge_request('GET', '/status');
 $state = $bridgeOk ? (string)($bridge['state'] ?? 'unknown') : 'offline';
 $setupIncomplete = strpos($bridgeError, 'setup is incomplete') !== false;
@@ -34,6 +46,7 @@ page_header('Connect WhatsApp', 'settings', 'settings.php');
     <div style="text-align:center"><img src="<?= e($bridge['qr']) ?>" alt="WhatsApp linking QR code" width="300" height="300" style="max-width:100%;height:auto"></div>
   <?php elseif ($state === 'logged_out'): ?>
     <div class="notice"><?= icon('info') ?><div><b>WhatsApp logged out this linked device.</b><br><?= e((string)($bridge['error'] ?? 'Remove the old device and reset the local session before scanning again.')) ?></div></div>
+    <form method="post" style="margin-top:16px"><?= csrf_field() ?><?= once_field() ?><input type="hidden" name="action" value="reconnect"><button class="btn primary" type="submit">Reset session and get a new QR code</button></form>
   <?php else: ?>
     <div class="notice"><?= icon('info') ?><div>WhatsApp bridge status: <b><?= e(ucfirst(str_replace('_', ' ', $state))) ?></b>. Waiting for a QR code. This page checks again automatically.</div></div>
     <?php if (!empty($bridge['error'])): ?><p class="hint"><?= e($bridge['error']) ?></p><?php endif; ?>

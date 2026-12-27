@@ -379,7 +379,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $accepted = ['active', 'inactive'];
             $rows = ci_classify(ci_read_stage());
             $missingNbColumns = array_values(array_diff(array_keys(customer_nb_import_field_definitions()), array_keys(customer_nb_import_columns())));
-            if ($missingNbColumns) $error = 'Review and run the manual SQL file database/national_broadband_customer_fields.sql before importing; no customer rows were saved because the database lacks the supplementary mapping fields.';
+            if ($missingNbColumns) $error = 'The database is missing National Broadband fields from schema.sql; no customer rows were saved.';
             $submittedPackageMap = [];
             foreach ($selectedPackageMap as $sourceName => $localId) {
                 $sourceKey = strtolower(trim((string)$sourceName));
@@ -693,7 +693,7 @@ page_header('Import Customers', 'customers', 'customers.php');
     <strong>Preview only — nothing has been saved.</strong>
     <p>All CSV status groups are included. New customers keep their mapped status (terminated and unrecognized statuses are saved as inactive); you can activate them later. Existing usernames are not reinserted, and only blank import-only fields may be filled. Phone validation is warning-only: new rows keep the CSV value (up to the 30-character phone-field limit), while existing phone fields are never overwritten. Core details, ownership and billing history stay unchanged.</p>
   </div>
-  <?php if ($nbMissingColumns): ?><p class="flash error">The database is missing <?= count($nbMissingColumns) ?> National Broadband detail columns, so those supplementary fields cannot be saved yet. Review the manual SQL file <code>database/national_broadband_customer_fields.sql</code>; this portal will not run it automatically.</p><?php endif; ?>
+  <?php if ($nbMissingColumns): ?><p class="flash error">The database is missing <?= count($nbMissingColumns) ?> National Broadband detail columns from <code>schema.sql</code>. Those supplementary fields cannot be saved until the database is upgraded.</p><?php endif; ?>
   <p class="hint">All statuses are included during import. Preview tables are paginated by group. Exact CSV package-name and area-label matches use the corresponding local IDs. Existing package or area assignments stay unchanged when no safe exact match exists. Package warnings: <?= number_format($previewPackageWarnings) ?>; source area labels without a matching local area: <?= number_format($previewAreaWarnings) ?>.</p>
   <?php if ($sourcePackageNames): ?><div class="form-section"><h3>Confirm package mappings</h3><p class="hint">Exact package names are matched automatically. For unmatched CSV package names, choose a local package only if you have verified that it is equivalent; leaving the choice blank keeps the source label and does not assign a package.</p>
     <div class="grid grid-2" style="gap:0 18px">

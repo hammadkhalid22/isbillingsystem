@@ -358,7 +358,7 @@ page_header($isEdit ? 'Edit Dealer' : 'Add New Dealer', 'dealers', 'dealers.php'
             <div class="small muted">PNG, JPG, JPEG up to 5MB</div>
           </div>
           <div id="frontPreview" class="dropzone-preview" style="<?= empty($d['cnic_front_image']) ? 'display:none' : '' ?>">
-            <img src="<?= !empty($d['cnic_front_image']) ? e($d['cnic_front_image']) : '' ?>" alt="CNIC Front" id="frontPreviewImg">
+            <img src="<?= !empty($d['cnic_front_image']) ? 'dealer_document.php?id=' . (int)$id . '&side=front' : '' ?>" alt="CNIC Front" id="frontPreviewImg">
             <button type="button" class="remove-upload-btn" onclick="removeUpload(event, 'cnic_front_file', 'frontPreview', 'frontPlaceholder', 'remove_front_image')" title="Remove">&times;</button>
           </div>
         </div>
@@ -376,7 +376,7 @@ page_header($isEdit ? 'Edit Dealer' : 'Add New Dealer', 'dealers', 'dealers.php'
             <div class="small muted">PNG, JPG, JPEG up to 5MB</div>
           </div>
           <div id="backPreview" class="dropzone-preview" style="<?= empty($d['cnic_back_image']) ? 'display:none' : '' ?>">
-            <img src="<?= !empty($d['cnic_back_image']) ? e($d['cnic_back_image']) : '' ?>" alt="CNIC Back" id="backPreviewImg">
+            <img src="<?= !empty($d['cnic_back_image']) ? 'dealer_document.php?id=' . (int)$id . '&side=back' : '' ?>" alt="CNIC Back" id="backPreviewImg">
             <button type="button" class="remove-upload-btn" onclick="removeUpload(event, 'cnic_back_file', 'backPreview', 'backPlaceholder', 'remove_back_image')" title="Remove">&times;</button>
           </div>
         </div>
