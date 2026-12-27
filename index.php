@@ -109,7 +109,7 @@ page_header('Dashboard', 'dashboard');
 ?>
 <div class="page-head dashboard-head">
   <div>
-    <div class="page-breadcrumb">Dashboard <span>/</span> Overview</div>
+    <div class="page-breadcrumb">Dashboard</div>
     <h1>Welcome, <?= e(explode(' ', (string)($_SESSION['full_name'] ?? 'User'))[0]) ?></h1>
     <p class="sub"><?= date('l, d F Y · h:i A') ?> <span class="dashboard-scope"><?= e($roleLabel) ?></span></p>
   </div>
