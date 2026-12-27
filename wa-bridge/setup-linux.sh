@@ -85,6 +85,7 @@ RestartSec=5
 UMask=0077
 NoNewPrivileges=true
 ProtectSystem=strict
+PrivateTmp=true
 ReadWritePaths=$SERVICE_DIR/accounts
 
 [Install]
